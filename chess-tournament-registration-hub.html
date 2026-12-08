@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Chess Tournament Registration Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:#f4f4f2; --surface:#ffffff; --surface2:#e9e9e6; --fieldbg:#f7f7f5;
+    --ink:#101210; --muted:#5a5e58;
+    --line:#d8d8d2; --line-strong:#b9bbb2;
+    --acc:#e8480c; --acc-deep:#c53a06; --acc-soft:#fdeee7;
+    --dark:#101210; --dark2:#1a1c1a;
+    --danger:#b3261a; --danger-bg:#fbeeea;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,18,16,.06),0 10px 28px rgba(16,18,16,.08);
+    --shadow-lg:0 2px 4px rgba(16,18,16,.07),0 18px 40px rgba(16,18,16,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c0d0c; --surface:#171917; --surface2:#222422; --fieldbg:#1d1f1d;
+      --ink:#f2f2ee; --muted:#a3a79f;
+      --line:#2e302e; --line-strong:#454845;
+      --acc:#ff5a1f; --acc-deep:#ff5a1f; --acc-soft:#2c1a12;
+      --danger:#ef8a7d; --danger-bg:#2a1a16;
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4);
+      --shadow-lg:0 2px 4px rgba(0,0,0,.4),0 18px 40px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important;animation:none !important}
+  }
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,sans-serif;line-height:1.55;font-size:16.5px;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  ::selection{background:var(--acc);color:#fff}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea{min-height:2.25rem}
+  a{color:var(--acc-deep);text-underline-offset:2px;font-weight:600}
+  a:hover{text-decoration-thickness:2px}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- Hero ---------- */
+  .hero{background:var(--dark);color:#f4f4f0;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:auto 0 0 0;height:14px;
+    background:repeating-conic-gradient(#f4f4f0 0% 25%,transparent 0% 50%) 0 0/28px 28px;opacity:.14}
+  .hero::after{content:"♞";position:absolute;right:-30px;top:-70px;font-size:clamp(16rem,34vw,26rem);line-height:1;
+    color:rgba(255,255,255,.045);pointer-events:none;font-family:Georgia,serif}
+  .hero-inner{position:relative;padding:52px 0 44px;z-index:1}
+  .hero .tag{display:inline-flex;align-items:center;gap:9px;font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;
+    letter-spacing:.12em;border:1.5px solid var(--acc);border-radius:999px;padding:7px 14px;color:#ffb59d;
+    background:rgba(232,72,12,.12);text-transform:uppercase}
+  .hero .tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);flex:0 0 8px;
+    box-shadow:0 0 0 0 rgba(232,72,12,.6);animation:pulse 1.8s ease-out infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,72,12,.55)}70%{box-shadow:0 0 0 9px rgba(232,72,12,0)}100%{box-shadow:0 0 0 0 rgba(232,72,12,0)}}
+  .hero h1{font-size:clamp(3rem,9.5vw,5.6rem);line-height:.94;margin:20px 0 6px;font-weight:900;
+    letter-spacing:-.02em;text-transform:uppercase}
+  .hero h1 .acc{color:var(--acc)}
+  .hero .sub1{font-size:clamp(1.05rem,2.6vw,1.3rem);font-weight:700;color:#d8d8d0;margin:0 0 26px;max-width:620px}
+  .hero .sub1 strong{color:#fff}
+  .prize-big{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 22px;margin:0 0 28px}
+  .prize-big .amt{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:clamp(3.4rem,10vw,5.8rem);
+    line-height:.95;color:#fff;letter-spacing:-.03em}
+  .prize-big .amt sup{font-size:.42em;color:var(--acc);top:-.55em;position:relative}
+  .prize-big .lbl{font-size:.95rem;color:#bdbdb2;max-width:300px;line-height:1.45;padding-bottom:8px}
+  .prize-big .lbl strong{color:#fff}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:14px 26px;
+    font-weight:800;font-size:1rem;text-decoration:none;border:2px solid transparent;cursor:pointer;min-height:52px;
+    transition:transform .15s ease,background .15s ease,box-shadow .15s ease;font-family:inherit}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn-acc{background:var(--acc);color:#fff;box-shadow:0 10px 24px rgba(232,72,12,.35)}
+  .btn-acc:hover{background:#f4510f}
+  .btn-ghost{background:transparent;color:#f4f4f0;border-color:rgba(244,244,240,.45)}
+  .btn-ghost:hover{background:rgba(255,255,255,.08)}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:34px;padding-top:24px;border-top:1px solid rgba(244,244,240,.16)}
+  .hero-stats div b{display:block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.35rem;color:#fff;line-height:1.1}
+  .hero-stats div span{font-size:.76rem;color:#a9aba0;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+
+  /* ---------- Sections ---------- */
+  section{padding:46px 0 6px;scroll-margin-top:20px}
+  h2{font-size:clamp(1.9rem,5vw,2.7rem);margin:0 0 8px;line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+  h2 .acc{color:var(--acc)}
+  .sub{color:var(--muted);max-width:680px;margin:0 0 24px;font-size:1rem}
+  .sub strong{color:var(--ink)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .note{font-size:.9rem;color:var(--muted)}
+  .note strong{color:var(--ink)}
+
+  /* ---------- Registration form ---------- */
+  #register{padding-top:38px}
+  #register .card{border-top:5px solid var(--acc);box-shadow:var(--shadow-lg);padding:28px}
+  @media (max-width:640px){#register .card{padding:20px}}
+  .form-steps{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+  .form-steps span{display:inline-flex;align-items:center;gap:9px;font-size:.88rem;font-weight:700;
+    border:1px solid var(--line);border-radius:999px;padding:7px 15px 7px 8px;background:var(--fieldbg);color:var(--ink)}
+  .form-steps b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+    background:var(--acc);color:#fff;font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:700;flex:0 0 24px}
+  form.reg{display:block}
+  fieldset.fgroup{border:none;margin:0;padding:0}
+  fieldset.fgroup + fieldset.fgroup{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+  legend.fgroup-legend{display:flex;align-items:center;gap:11px;font-size:1.02rem;font-weight:800;
+    letter-spacing:-.01em;padding:0;margin-bottom:5px;width:100%}
+  legend.fgroup-legend .fstep{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+    border-radius:50%;background:var(--acc-soft);color:var(--acc-deep);border:1.5px solid var(--acc);
+    font-family:"IBM Plex Mono",monospace;font-size:.85rem;font-weight:700;flex:0 0 28px}
+  .fgroup-intro{font-size:.9rem;color:var(--muted);margin:0 0 14px 39px}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .fgrid .full{grid-column:1/-1}
+  @media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgroup-intro{margin-left:0}}
+  form.reg label{font-weight:700;font-size:.88rem;display:block;margin-bottom:6px}
+  form.reg input,form.reg select,form.reg textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line-strong);
+    border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.97rem;
+    transition:border-color .15s,box-shadow .15s}
+  form.reg input::placeholder,form.reg textarea::placeholder{color:var(--muted);opacity:.75}
+  form.reg input:hover,form.reg select:hover,form.reg textarea:hover{border-color:var(--acc)}
+  form.reg input:focus,form.reg select:focus,form.reg textarea:focus{outline:none;border-color:var(--acc);
+    box-shadow:0 0 0 3.5px color-mix(in srgb,var(--acc) 22%,transparent)}
+  form.reg input[type=checkbox]{width:19px;height:19px;min-height:0;padding:0;accent-color:var(--acc);flex:0 0 19px;margin-top:2px}
+  .hint{font-size:.8rem;color:var(--muted);margin:6px 0 0;line-height:1.45}
+  .agree{display:flex;gap:12px;align-items:flex-start;background:var(--acc-soft);border:1px solid var(--line-strong);
+    border-radius:12px;padding:16px 18px;margin-top:22px}
+  .agree label{font-weight:600 !important;font-size:.92rem !important;margin:0;line-height:1.55;cursor:pointer}
+  .form-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;align-items:center}
+  .btn-submit{background:var(--acc);color:#fff;border:none;box-shadow:0 8px 20px color-mix(in srgb,var(--acc) 35%,transparent);font-size:1rem;padding:14px 28px}
+  .btn-submit:hover{background:var(--acc-deep)}
+  .btn-submit:disabled{opacity:.65;cursor:wait;transform:none}
+  .btn-submit::after{content:"→";font-weight:800}
+  .btn-line{background:var(--surface);color:var(--ink);border:1.5px solid var(--line-strong)}
+  .btn-line:hover{border-color:var(--acc)}
+  #regOutput{white-space:pre-wrap;font-family:"IBM Plex Mono",monospace;font-size:.86rem;line-height:1.6;
+    background:var(--fieldbg);border:1.5px solid var(--acc);border-radius:12px;padding:18px;display:none;margin-top:20px;word-break:break-word}
+  .trust{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:.87rem;color:var(--muted)}
+  .trust span{display:inline-flex;align-items:center;gap:8px}
+  .trust svg{flex:0 0 18px;color:var(--acc)}
+  .trust b{color:var(--ink)}
+
+  /* ---------- Tiers ---------- */
+  .tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  @media (max-width:820px){.tiers{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:520px){.tiers{grid-template-columns:repeat(2,1fr)}}
+  .tier{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;box-shadow:var(--shadow)}
+  .tier .fee{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:2rem;line-height:1;letter-spacing:-.02em}
+  .tier .fee small{font-size:.8rem;color:var(--muted);font-weight:600;display:block;margin-top:6px;letter-spacing:0}
+  .tier .win{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .tier .win b{display:block;font-family:"IBM Plex Mono",monospace;font-size:1.15rem;color:var(--acc-deep)}
+  .tier .win span{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .tier.hot{border-color:var(--acc);background:var(--acc-soft)}
+  .split-line{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .split-line span{border:1.5px solid var(--line-strong);border-radius:999px;padding:8px 16px;font-weight:700;font-size:.9rem;background:var(--surface)}
+  .split-line span b{color:var(--acc-deep);font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- Format flow ---------- */
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .flow .stage{flex:1 1 0;min-width:104px;background:var(--dark);color:#f4f4f0;border-radius:var(--radius);
+    padding:18px 14px;text-align:center}
+  @media (prefers-color-scheme: dark){.flow .stage{background:var(--surface2)}}
+  .flow .stage b{display:block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:2.1rem;line-height:1}
+  .flow .stage span{display:block;font-size:.74rem;color:#a9aba0;text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-top:7px;line-height:1.35}
+  .flow .stage.final{background:var(--acc);color:#fff}
+  .flow .stage.final span{color:#ffd9c9}
+  .flow .arrow{display:flex;align-items:center;justify-content:center;padding:0 7px;font-weight:900;font-size:1.3rem;color:var(--acc);flex:0 0 auto}
+  @media (max-width:640px){
+    .flow{flex-direction:column}
+    .flow .arrow{transform:rotate(90deg);padding:5px 0}
+  }
+  .fmt-points{display:grid;grid-template-columns:1fr 1fr;gap:8px 28px;margin:20px 0 0;padding:0;list-style:none}
+  @media (max-width:640px){.fmt-points{grid-template-columns:1fr}}
+  .fmt-points li{padding:9px 0 9px 22px;position:relative;border-bottom:1px solid var(--line);font-size:.96rem}
+  .fmt-points li::before{content:"";position:absolute;left:0;top:17px;width:9px;height:9px;background:var(--acc);border-radius:2px}
+  .fmt-points li strong{color:var(--ink)}
+
+  /* ---------- Pay ---------- */
+  .paygrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.paygrid{grid-template-columns:1fr}}
+  .paycard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .paycard h3{margin:0 0 4px;font-size:1.25rem;font-weight:900;letter-spacing:-.01em}
+  .paycard .who{font-size:.85rem;color:var(--muted);margin:0 0 14px}
+  .paycard .dest{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.02rem;word-break:break-all;
+    background:var(--fieldbg);border:1px dashed var(--line-strong);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+  .paycard p{font-size:.93rem;margin:0 0 10px}
+  .paycard p:last-child{margin-bottom:0}
+  .warnline{border:1.5px solid var(--danger);background:var(--danger-bg);border-radius:10px;padding:11px 14px;
+    font-size:.9rem;font-weight:600}
+  .warnline b{color:var(--danger)}
+  .copybtn{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-weight:700;
+    font-size:.84rem;cursor:pointer;min-height:38px;font-family:inherit;transition:background .15s}
+  .copybtn:hover{background:var(--acc-deep)}
+  .copybtn.done{background:var(--dark);color:#fff}
+  .fees{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:4px}
+  .fees th,.fees td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+  .fees th{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .fees tr:last-child td{border-bottom:none}
+  .fees td{font-family:"IBM Plex Mono",monospace;font-size:.86rem}
+  .fees td:first-child{font-family:"Archivo",sans-serif;font-weight:800;font-size:.95rem}
+  @media (max-width:640px){.fees th:nth-child(3),.fees td:nth-child(3){display:none}}
+
+  /* ---------- Rules summary ---------- */
+  .rules{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.rules{grid-template-columns:1fr}}
+  .rules .card h3{margin:0 0 10px;font-size:1.1rem;font-weight:900}
+  .rules ul{margin:0;padding:0;list-style:none}
+  .rules li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+  .rules li:last-child{border-bottom:none}
+  .rules li b{color:var(--acc-deep);font-family:"IBM Plex Mono",monospace;font-size:.82rem;margin-right:7px}
+  .enforce{margin-top:16px;border:1.5px solid var(--danger);border-radius:var(--radius);padding:16px 20px;background:var(--danger-bg);font-size:.94rem}
+  .enforce b{color:var(--danger)}
+
+  footer{margin-top:52px;background:var(--dark);color:#a9aba0;padding:30px 0 40px;font-size:.88rem}
+  footer strong{color:#f4f4f0}
+  footer a{color:#ffb59d}
+  footer p{margin:0 0 8px;max-width:760px}
+  footer p:last-child{margin-bottom:0}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <span class="tag">Rooms forming now · Lichess · Open to all ratings</span>
+    <h1>Kingside<br><span class="acc">Open</span></h1>
+    <p class="sub1">On-demand online rapid chess. No schedule, no waiting — a room starts <strong>10 minutes after 20 players pay</strong>, or <strong>30 minutes after the 10th</strong>. Rooms run from 8 December 2026.</p>
+    <div class="prize-big">
+      <div class="amt"><sup>$</sup>112.50</div>
+      <p class="lbl"><strong>Top prize</strong> — 1st place in a full $10 room (30 players). Every room pays out <strong>75% of its real entries</strong>, split 50 / 30 / 20.</p>
+    </div>
+    <div class="hero-cta">
+      <a class="btn btn-acc" href="#register">Enter a room — $1 to $10</a>
+      <a class="btn btn-ghost" href="#format">How it works</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>$1–$10</b><span>Entry tiers</span></div>
+      <div><b>10–30</b><span>Players per room</span></div>
+      <div><b>10+5</b><span>Rapid · minutes</span></div>
+      <div><b>72 hrs</b><span>Fair-play review, then payout</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ REGISTER ============ -->
+  <section id="register">
+    <h2>Enter in <span class="acc">two steps</span></h2>
+    <p class="sub"><strong>1.</strong> Pay your tier — PayPal or USDT, details in the payment section below (the $1 tier is USDT only) — and keep your transaction ID. <strong>2.</strong> Submit the form. Your seat is confirmed once payment and form match, and you're seated in the next room forming at your tier. <strong>Entries are never refunded</strong> — a room under 10 players merges into the next room at your tier and your seat carries over.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 20px">
+      <a class="btn btn-line" href="https://lichess.org/team/kingside-open" target="_blank" rel="noopener">Join Lichess Team</a>
+      <span class="note">Join the Kingside Open team on Lichess — all rooms are played there.</span>
+    </div>
+    <div class="card">
+      <!-- FORM BACKEND — this form posts to the Kingside Open Google Form
+           (action = its …/formResponse URL; each field's name is that question's
+           entry.XXXXXXX id), so responses land automatically in the linked Google Sheet.
+           Public form: https://docs.google.com/forms/d/e/1FAIpQLSclBFHVBYoMaoUoITdF_U1v5UQdUMV6NIrGe0bPw3LOOHD3Ow/viewform
+           The script at the bottom submits in-page; if that fails, the player gets a
+           copy/email fallback so no registration is lost. -->
+      <div class="form-steps" aria-hidden="true">
+        <span><b>1</b> Pay your tier — PayPal or USDT (payment section below)</span>
+        <span><b>2</b> Submit this form with your transaction ID</span>
+      </div>
+      <form class="reg" id="regForm" method="post" action="https://docs.google.com/forms/d/e/1FAIpQLSclBFHVBYoMaoUoITdF_U1v5UQdUMV6NIrGe0bPw3LOOHD3Ow/formResponse">
+        <fieldset class="fgroup">
+          <legend class="fgroup-legend"><span class="fstep">1</span> Your details</legend>
+          <div class="fgrid">
+            <div><label for="fName">Full name *</label><input id="fName" name="entry.1342946001" required autocomplete="name" placeholder="e.g. Jane Doe"></div>
+            <div><label for="fEmail">Email *</label><input id="fEmail" name="entry.1213188765" type="email" required autocomplete="email" placeholder="you@email.com"><p class="hint">Your confirmation and room link are sent here.</p></div>
+            <div class="full"><label for="fLichess">Lichess username *</label><input id="fLichess" name="entry.1609671145" required placeholder="e.g. janedoe_chess"><p class="hint">Exactly as it appears on lichess.org — you play under this account.</p></div>
+          </div>
+        </fieldset>
+        <fieldset class="fgroup">
+          <legend class="fgroup-legend"><span class="fstep">2</span> Entry &amp; payment</legend>
+          <p class="fgroup-intro">Pay first (details in the payment section below), then enter your transaction ID so we can match your payment to this form.</p>
+          <div class="fgrid">
+            <div><label for="fTier">Entry tier *</label>
+              <select id="fTier" name="entry.892846959" required>
+                <option value="">Choose your tier…</option>
+                <option value="$1">$1 — USDT (Solana) only</option>
+                <option value="$2">$2 — PayPal or USDT</option>
+                <option value="$3">$3 — PayPal or USDT</option>
+                <option value="$5">$5 — PayPal or USDT</option>
+                <option value="$10">$10 — PayPal or USDT</option>
+              </select></div>
+            <div><label for="fPayMethod">How did you pay? *</label>
+              <select id="fPayMethod" name="entry.717234823" required>
+                <option value="">Choose…</option><option>PayPal</option><option>USDT (crypto)</option>
+              </select></div>
+            <div class="full"><label for="fTx">Payment transaction / reference ID *</label><input id="fTx" name="entry.1726861719" required placeholder="From your payment confirmation"><p class="hint">Found in your PayPal confirmation or your wallet's transaction details.</p></div>
+          </div>
+        </fieldset>
+        <fieldset class="fgroup">
+          <legend class="fgroup-legend"><span class="fstep">3</span> Prize payout — if you win</legend>
+          <p class="fgroup-intro">Optional now, but prizes are paid only to the details listed here — fill in at least one.</p>
+          <div class="fgrid">
+            <div><label for="fPayoutPaypal">Prize payout — PayPal email</label><input id="fPayoutPaypal" name="entry.506222164" type="email" placeholder="Your PayPal email if you win — or leave blank"></div>
+            <div><label for="fPayoutUsdt">Prize payout — USDT wallet (Solana)</label><input id="fPayoutUsdt" name="entry.414092776" placeholder="Your Solana wallet address if you win — or leave blank"></div>
+          </div>
+        </fieldset>
+        <div class="agree"><input type="checkbox" id="fAgree" value="accepted" required><label for="fAgree">I have read the rules &amp; fair-play policy below and agree to play without engine or outside assistance. *</label></div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-submit" id="btnSubmitReg">Submit registration</button>
+          <a class="btn btn-line" href="https://docs.google.com/forms/d/e/1FAIpQLSclBFHVBYoMaoUoITdF_U1v5UQdUMV6NIrGe0bPw3LOOHD3Ow/viewform" target="_blank" rel="noopener">Open the Google Form instead</a>
+          <button type="button" class="btn btn-line" id="btnCopyReg" style="display:none">Copy registration text</button>
+          <a class="btn btn-line" id="btnMailReg" href="#" style="display:none">Send by email</a>
+        </div>
+      </form>
+      <div class="trust">
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>Seat confirmed on match</b>&nbsp;— usually within a few hours</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>72-hour fair-play review</b>&nbsp;before every payout</span>
+        <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>No refunds</b>&nbsp;— your seat rolls to the next room</span>
+      </div>
+      <div id="regOutput" role="status"></div>
+      <p class="note" style="margin-top:14px">Submitting sends your registration to the Kingside Open Google Form — every response lands automatically in the organizer's linked Google Sheet; nothing is stored on this page. If a submission ever fails to send, you'll be shown your registration text with copy and email options so it isn't lost.</p>
+    </div>
+  </section>
+
+  <!-- ============ TIERS & PRIZES ============ -->
+  <section id="tiers">
+    <h2>Pick your <span class="acc">tier</span></h2>
+    <p class="sub">Everyone in your room paid the same fee and plays for that room's pool. Prizes are percentages of money actually received — never fixed promises. Winners shown for a full 20-player room.</p>
+    <div class="tiers">
+      <div class="tier"><div class="fee">$1<small>USDT (Solana) only</small></div><div class="win"><b>$7.50</b><span>1st place · 20 players</span></div></div>
+      <div class="tier"><div class="fee">$2<small>PayPal or USDT</small></div><div class="win"><b>$15</b><span>1st place · 20 players</span></div></div>
+      <div class="tier"><div class="fee">$3<small>PayPal or USDT</small></div><div class="win"><b>$22.50</b><span>1st place · 20 players</span></div></div>
+      <div class="tier hot"><div class="fee">$5<small>PayPal or USDT</small></div><div class="win"><b>$37.50</b><span>1st place · 20 players</span></div></div>
+      <div class="tier"><div class="fee">$10<small>PayPal or USDT</small></div><div class="win"><b>$75</b><span>1st place · 20 players</span></div></div>
+    </div>
+    <div class="split-line" aria-label="How every room's entries split">
+      <span>Prize fund <b>75%</b></span>
+      <span>1st / 2nd / 3rd <b>50 · 30 · 20</b></span>
+      <span>Organizer <b>15%</b></span>
+      <span>Fee buffer <b>5%</b></span>
+      <span>Weekly pool <b>5%</b></span>
+    </div>
+    <p class="note" style="margin-top:16px">Smaller rooms scale the same way — 15 players at $5 make a $56.25 fund: <strong>$28.13 · $16.88 · $11.24</strong>. Prizes are rounded to whole cents, with 3rd place rounded down so payouts never exceed the fund; leftover cents roll into the next room at the same tier. Tied places split the combined prize for those places. <strong>Weekly leaderboard:</strong> every week (Monday–Sunday), the 10 players with the most room championships split a pool of 5% of the week's total entries — 30 · 20 · 14 · 10 · 8 · 6 · 4 · 4 · 2 · 2%. A championship is winning a room (1 point); ties break on most 2nd places, then most game wins, then most days played. Weekly winners are announced and paid on Wednesday, after the 72-hour review.</p>
+  </section>
+
+  <!-- ============ FORMAT ============ -->
+  <section id="format">
+    <h2>Survive the <span class="acc">cuts</span></h2>
+    <p class="sub">Progressive elimination, random draws, no seeding. The five lowest scorers are cut after every round — the last five standing fight for the money.</p>
+    <div class="flow" aria-label="Format: 20 players cut to 15, then 10, then 5, then a final five round-robin">
+      <div class="stage"><b>20</b><span>Round 1 · everyone plays</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="stage"><b>15</b><span>Round 2 · lowest 5 cut</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="stage"><b>10</b><span>Round 3 · lowest 5 cut</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="stage"><b>5</b><span>Lowest 5 cut</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="stage final"><b>FINAL 5</b><span>Round-robin decides 1st · 2nd · 3rd</span></div>
+    </div>
+    <ul class="fmt-points">
+      <li><strong>Every game is 10+5</strong> on Lichess. Win = 1 point, draw = ½, loss = 0 — and points carry over, so every cut is decided by your total score.</li>
+      <li><strong>Pairings are drawn at random</strong> every round. In the 15-player round, one player gets a randomly drawn bye worth 1 point.</li>
+      <li><strong>Tied exactly on the cut line?</strong> Separated by random draw. Drawn games stand — no Armageddon.</li>
+      <li><strong>The final five</strong> each play the other four once. Standings rank by points, then head-to-head, then most wins. The winner is the room champion.</li>
+      <li><strong>Room size adapts:</strong> rooms over 20 cut down to 20 in round 1; smaller rooms start at the matching stage — a 10-player room starts at the 10 → 5 cut.</li>
+      <li><strong>A finalist plays 7 games</strong> — a full 20-player room takes roughly 3–3½ hours. One room at a time; when yours finishes, enter the next.</li>
+    </ul>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px">
+      <a class="btn btn-line" href="https://lichess.org/team/kingside-open" target="_blank" rel="noopener">Join Lichess Team</a>
+      <span class="note">You need to be a team member to play in a room — join before your room starts.</span>
+    </div>
+  </section>
+
+  <!-- ============ PAY ============ -->
+  <section id="pay">
+    <h2>Pay in. <span class="acc">Get paid.</span></h2>
+    <p class="sub">Two ways, both USD. PayPal is primary for tiers $2–$10; USDT covers every tier and is the only way to pay $1 — PayPal's ~$0.34 fee on $1 would break the room's prize math.</p>
+    <div class="paygrid">
+      <div class="paycard">
+        <h3>PayPal</h3>
+        <p class="who">Entry tiers $2 · $3 · $5 · $10 — and the primary way prizes are paid out, instantly to any PayPal email.</p>
+        <p class="dest">bacots119@gmail.com</p>
+        <p>Send your tier amount in USD to that email (account name: <strong>Ahmad jamal lulail</strong>), or pay via the <a href="https://www.paypal.com/qrcodes/p2pqrc/W72N6QTWVXLTA" target="_blank" rel="noopener">PayPal QR payment link</a>. Reference: <span class="mono">KINGSIDE + your tier + your Lichess username</span>.</p>
+        <p class="note">Fees, honestly: PayPal takes roughly 4.4% + $0.30 on a small cross-border payment — more than the 5% fee buffer holds. The shortfall comes out of the organizer's 15% share. <strong>Prizes are never reduced by fees.</strong></p>
+      </div>
+      <div class="paycard">
+        <h3>USDT — Solana</h3>
+        <p class="who">All tiers — required for the $1 tier. Network fees are a fraction of a cent, and prizes arrive near-instantly, in any country.</p>
+        <p class="dest">EYU8sijud3t8jPhQyY7DJGXxYnygyBr3pQyPSkJmqSgM</p>
+        <p><button class="copybtn" type="button" data-copy="EYU8sijud3t8jPhQyY7DJGXxYnygyBr3pQyPSkJmqSgM">Copy wallet address</button></p>
+        <p>Send your tier amount (1, 2, 3, 5, or 10 USDT) and put the transaction hash on your registration form.</p>
+        <p class="warnline"><b>Solana network ONLY.</b> USDT sent on any other network (TRON, Ethereum, BSC…) will not arrive and will be lost — it cannot be recovered.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin:0 0 6px;font-size:1.05rem;font-weight:900">What the PayPal fee really does — per entry, approximately</h3>
+      <table class="fees">
+        <thead><tr><th>Tier</th><th>PayPal fee ≈</th><th>Fee buffer (5%)</th><th>Shortfall — from organizer</th><th>Organizer nets (of 15%)</th></tr></thead>
+        <tbody>
+          <tr><td>$1</td><td colspan="4" style="font-family:'Archivo',sans-serif;font-size:.9rem">PayPal not accepted — USDT (Solana) only, so no PayPal fee applies</td></tr>
+          <tr><td>$2</td><td>≈ $0.39</td><td>$0.10</td><td>≈ $0.29</td><td>≈ $0.01 of $0.30</td></tr>
+          <tr><td>$3</td><td>≈ $0.43</td><td>$0.15</td><td>≈ $0.28</td><td>≈ $0.17 of $0.45</td></tr>
+          <tr><td>$5</td><td>≈ $0.52</td><td>$0.25</td><td>≈ $0.27</td><td>≈ $0.48 of $0.75</td></tr>
+          <tr><td>$10</td><td>≈ $0.74</td><td>$0.50</td><td>≈ $0.24</td><td>≈ $1.26 of $1.50</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin:12px 0 0">Fee figures are typical ranges, not quotes — exact fees vary by sender country. <strong>How prizes are paid:</strong> room prizes are calculated from paid entries actually received, published with the final standings, and paid after the 72-hour fair-play review — by PayPal or USDT (Solana only), to the payout details on your registration form. Any transfer fee on our side is ours. If a winner doesn't claim within 14 days, the prize rolls into the prize fund of the next room at the same tier.</p>
+    </div>
+  </section>
+
+  <!-- ============ RULES ============ -->
+  <section id="rules">
+    <h2>The rules, <span class="acc">short version</span></h2>
+    <p class="sub">Strict, plain, and enforced the same way for everyone, in every room. All rooms are hosted on Lichess — your room's arena link and start time are emailed to you as soon as the room is set to start. All play happens inside the team — <a href="https://lichess.org/team/kingside-open" target="_blank" rel="noopener">Join Lichess Team</a>.</p>
+    <div class="rules">
+      <div class="card">
+        <h3>Playing rules</h3>
+        <ul>
+          <li><b>R1</b>One account per player — the one on your registration form. Playing under a different account = removal, no refund.</li>
+          <li><b>R2</b>Your account must be at least 7 days old with 10+ rated rapid games. Every tier, no exceptions.</li>
+          <li><b>R3</b>Be in the arena and checked in by round 1 — check-in opens 10 minutes before. Two no-show rounds = withdrawn.</li>
+          <li><b>R4</b>Disconnections are on you; your clock keeps running. Lichess failures hitting 25%+ of games pause the round.</li>
+          <li><b>R5</b>Disputes and appeals within 48 hours of your room's last game, with the game link. The organizer's decision after review is final.</li>
+          <li><b>R6</b>Abusive chat, harassment, or stream-sniping = removal and a ban from future rooms.</li>
+          <li><b>R7</b>You play in the room of the tier you paid for — never moved to a different tier. Entries are never refunded; under-10 rooms merge forward.</li>
+          <li><b>R8</b>One room at a time. Once yours finishes, you may enter the next room at any tier.</li>
+          <li><b>R9</b>The format above is the whole format — random draws, progressive cuts, final-five round-robin. No Swiss stage, no seeding.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Fair play — zero tolerance</h3>
+        <ul>
+          <li><b>F1</b>No engine or computer assistance of any kind — no Stockfish, no opening explorers mid-game, no tablebases, no second device, no help from another person.</li>
+          <li><b>F2</b>Every game is screened with Lichess's cheat detection before prizes are released. The 72-hour hold exists for exactly this.</li>
+          <li><b>F3</b>Top-3 finishers may be asked for a short verification (screen-share replay review or a supervised tiebreak game). Refusing = prize forfeited to the next finisher.</li>
+          <li><b>F4</b>If Lichess marks your account during the 72-hour hold, unpaid prizes are forfeited and redistributed, and you're banned from future rooms. Once prizes are paid, they are final — no clawback.</li>
+          <li><b>F5</b>Sandbagging and account sharing are treated as cheating.</li>
+          <li><b>F6</b>Suspect a cheater? Report privately to <a href="mailto:kingsideopen@gmail.com">kingsideopen@gmail.com</a> with the game link — never accuse publicly in chat. Reports are judged on engine-correlation evidence.</li>
+          <li><b>F7</b>Only championships from rooms that actually ran count on the weekly leaderboard. If a player's games are voided under F4, their championships, 2nd places, and game wins are removed and the standings recalculated before weekly prizes are paid.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="enforce"><b>How enforcement works:</b> results are published as <em>provisional</em> for 72 hours while the fair-play screen runs, then prizes are paid. Nobody is named publicly as a cheater until Lichess itself has acted or the evidence is conclusive — accusations are handled privately, on engine-correlation evidence.</div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Kingside Open</strong> — on-demand online rapid tournaments on Lichess, launching 8 December 2026. Prizes are percentage-based from paid entries, never guarantees; final amounts are published with the standings. Rooms start 10 minutes after 20 paid entries, or 30 minutes after 10 — no fixed schedule, and no refunds: rooms under 10 players merge into the next room at the same tier.</p>
+    <p>Contact the organizer: <a href="mailto:kingsideopen@gmail.com">kingsideopen@gmail.com</a></p>
+    <p>Lichess belongs to its owners; this is an independent event, not affiliated with or endorsed by Lichess.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ---- Copy buttons ----
+  function copyText(text,btn){
+    function done(){ if(btn){var o=btn.getAttribute('data-label')||btn.textContent; btn.textContent='Copied ✓'; btn.classList.add('done'); setTimeout(function(){btn.textContent=o;btn.classList.remove('done');},1800);} }
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){fallback();}); } else { fallback(); }
+    function fallback(){ var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); done();}catch(e){} document.body.removeChild(ta); }
+  }
+  var copyBtns=document.querySelectorAll('[data-copy]');
+  for(var i=0;i<copyBtns.length;i++){ (function(btn){
+    btn.setAttribute('data-label',btn.textContent);
+    btn.addEventListener('click',function(){ copyText(btn.getAttribute('data-copy'),btn); });
+  })(copyBtns[i]); }
+
+  // ---- Registration form ----
+  // Connected to the Kingside Open Google Form: submissions POST to its
+  // …/formResponse URL with each answer under that question's entry.XXXXXXX id,
+  // and responses land automatically in the linked Google Sheet.
+  // Google Forms returns no readable response to a cross-origin fetch, so the
+  // request uses mode:'no-cors' — a resolved promise means the submission was
+  // delivered; a rejected one (offline, blocked) shows the copy/email fallback.
+  var GOOGLE_FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSclBFHVBYoMaoUoITdF_U1v5UQdUMV6NIrGe0bPw3LOOHD3Ow/formResponse';
+  var ENTRY={ name:'entry.1342946001', lichess:'entry.1609671145', email:'entry.1213188765',
+    tier:'entry.892846959', payMethod:'entry.717234823', payRef:'entry.1726861719',
+    payoutPaypal:'entry.506222164', payoutUsdt:'entry.414092776' };
+  var form=document.getElementById('regForm'), out=document.getElementById('regOutput'),
+      btnCopy=document.getElementById('btnCopyReg'), btnMail=document.getElementById('btnMailReg'),
+      btnSubmit=document.getElementById('btnSubmitReg'), lastText='';
+  function showFallback(){
+    out.textContent=lastText+'\n\n⚠ Your registration could not be sent automatically. Next step: email this text to the organizer at kingsideopen@gmail.com (use the email button below) together with your payment confirmation. Your seat is confirmed once payment + form match.';
+    out.style.display='block';
+    btnCopy.style.display='inline-flex'; btnMail.style.display='inline-flex';
+    btnMail.href='mailto:kingsideopen@gmail.com?subject='+encodeURIComponent('Kingside Open registration — '+document.getElementById('fLichess').value.trim())+'&body='+encodeURIComponent(lastText);
+    out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=function(id){return document.getElementById(id).value.trim();};
+    lastText='KINGSIDE OPEN — REGISTRATION\n'+
+      'Name: '+v('fName')+'\nEmail: '+v('fEmail')+'\nLichess: '+v('fLichess')+
+      '\nEntry tier: '+v('fTier')+
+      '\nPayment method: '+v('fPayMethod')+'\nTransaction ID: '+v('fTx')+
+      (v('fPayoutPaypal')?'\nPayout — PayPal email: '+v('fPayoutPaypal'):'')+
+      (v('fPayoutUsdt')?'\nPayout — USDT wallet (Solana): '+v('fPayoutUsdt'):'')+
+      '\nFair-play agreement: accepted';
+    var data=new FormData();
+    data.append(ENTRY.name,v('fName'));
+    data.append(ENTRY.lichess,v('fLichess'));
+    data.append(ENTRY.email,v('fEmail'));
+    data.append(ENTRY.tier,v('fTier'));
+    data.append(ENTRY.payMethod,v('fPayMethod'));
+    data.append(ENTRY.payRef,v('fTx'));
+    data.append(ENTRY.payoutPaypal,v('fPayoutPaypal'));
+    data.append(ENTRY.payoutUsdt,v('fPayoutUsdt'));
+    btnSubmit.disabled=true; btnSubmit.textContent='Sending…';
+    fetch(GOOGLE_FORM_URL,{method:'POST',mode:'no-cors',body:data})
+      .then(function(){
+        btnSubmit.disabled=false; btnSubmit.textContent='Submit registration';
+        out.textContent='✓ Registration received — thank you, '+v('fName')+'.\n\nYour entry has been recorded in the organizer\'s registration sheet. Your seat is confirmed once we match your payment (transaction ID: '+v('fTx')+'). Watch '+v('fEmail')+' for the confirmation, and for your room link and start time as soon as your room is set to start.';
+        out.style.display='block';
+        btnCopy.style.display='none'; btnMail.style.display='none';
+        out.scrollIntoView({behavior:'smooth',block:'nearest'});
+        form.reset();
+      })
+      .catch(function(){
+        btnSubmit.disabled=false; btnSubmit.textContent='Submit registration';
+        showFallback();
+      });
+  });
+  btnCopy.addEventListener('click',function(){ if(lastText){ copyText(lastText,btnCopy); } });
+})();
+</script>
+</body>
+</html>
