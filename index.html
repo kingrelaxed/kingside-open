@@ -89,6 +89,30 @@
   .hero-stats div b{display:block;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.35rem;color:#fff;line-height:1.1}
   .hero-stats div span{font-size:.76rem;color:#a9aba0;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 
+  /* ---------- Live registration ticker ---------- */
+  .ticker{background:var(--dark2);color:#f4f4f0;display:flex;align-items:stretch;overflow:hidden;
+    border-bottom:3px solid var(--acc)}
+  .ticker-badge{display:flex;align-items:center;gap:8px;flex:0 0 auto;background:var(--acc);color:#fff;
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;padding:10px 16px;position:relative;z-index:2}
+  .ticker-badge .dot{width:8px;height:8px;border-radius:50%;background:#fff;flex:0 0 8px;
+    box-shadow:0 0 0 0 rgba(255,255,255,.6);animation:pulse-w 1.8s ease-out infinite}
+  @keyframes pulse-w{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+  .ticker-viewport{flex:1 1 auto;overflow:hidden;display:flex;align-items:center;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+  .ticker-track{display:flex;width:max-content;animation:tickerscroll 40s linear infinite;will-change:transform}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  @keyframes tickerscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .ticker-group{display:flex;align-items:center}
+  .ticker-item{display:inline-flex;align-items:center;white-space:nowrap;font-size:.92rem;font-weight:600;
+    color:#e8e8e0;padding:10px 4px}
+  .ticker-item .t-user{color:#ffb59d;font-family:"IBM Plex Mono",monospace;font-weight:700}
+  .ticker-item .t-sep{color:var(--acc);font-size:1rem;margin:0 18px 0 22px;line-height:1}
+  .ticker-trust{margin:0;padding:11px 0 0;text-align:center;font-size:.86rem;color:var(--muted)}
+  .ticker-trust a{color:var(--acc-deep)}
+  @media (max-width:640px){.ticker-badge{padding:10px 11px;font-size:.66rem}.ticker-item{font-size:.86rem}}
+
   /* ---------- Sections ---------- */
   section{padding:46px 0 6px;scroll-margin-top:20px}
   h2{font-size:clamp(1.9rem,5vw,2.7rem);margin:0 0 8px;line-height:1.02;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
@@ -200,22 +224,7 @@
     font-size:.84rem;cursor:pointer;min-height:38px;font-family:inherit;transition:background .15s}
   .copybtn:hover{background:var(--acc-deep)}
   .copybtn.done{background:var(--dark);color:#fff}
-  .fees{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:4px}
-  .fees th,.fees td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
-  .fees th{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
-  .fees tr:last-child td{border-bottom:none}
-  .fees td{font-family:"IBM Plex Mono",monospace;font-size:.86rem}
-  .fees td:first-child{font-family:"Archivo",sans-serif;font-weight:800;font-size:.95rem}
-  @media (max-width:640px){.fees th:nth-child(3),.fees td:nth-child(3){display:none}}
-
   /* ---------- Rules summary ---------- */
-  .rules{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media (max-width:760px){.rules{grid-template-columns:1fr}}
-  .rules .card h3{margin:0 0 10px;font-size:1.1rem;font-weight:900}
-  .rules ul{margin:0;padding:0;list-style:none}
-  .rules li{padding:8px 0;border-bottom:1px solid var(--line);font-size:.94rem}
-  .rules li:last-child{border-bottom:none}
-  .rules li b{color:var(--acc-deep);font-family:"IBM Plex Mono",monospace;font-size:.82rem;margin-right:7px}
   .enforce{margin-top:16px;border:1.5px solid var(--danger);border-radius:var(--radius);padding:16px 20px;background:var(--danger-bg);font-size:.94rem}
   .enforce b{color:var(--danger)}
 
@@ -249,6 +258,20 @@
     </div>
   </div>
 </header>
+
+<!-- ============ LIVE REGISTRATION TICKER ============ -->
+<div class="ticker" aria-label="Live Kingside Open registrations">
+  <span class="ticker-badge"><span class="dot" aria-hidden="true"></span>Live</span>
+  <div class="ticker-viewport">
+    <div class="ticker-track" id="tickerTrack">
+      <div class="ticker-group" id="tickerGroup"></div>
+      <div class="ticker-group" id="tickerGroupDup" aria-hidden="true"></div>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <p class="ticker-trust">Prizes held 72 hours for fair-play review • Pay via PayPal / USDT (Solana) • Contact: <a href="mailto:kingsideopen@gmail.com">kingsideopen@gmail.com</a></p>
+</div>
 
 <main class="wrap">
 
@@ -322,7 +345,7 @@
         <span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><b>No refunds</b>&nbsp;— your seat rolls to the next room</span>
       </div>
       <div id="regOutput" role="status"></div>
-      <p class="note" style="margin-top:14px">Submitting sends your registration to the Kingside Open Google Form — every response lands automatically in the organizer's linked Google Sheet; nothing is stored on this page. If a submission ever fails to send, you'll be shown your registration text with copy and email options so it isn't lost.</p>
+      <p class="note" style="margin-top:14px">Submitting sends your registration to the Kingside Open Google Form — responses land in the organizer's Google Sheet; nothing is stored on this page. If a submission fails to send, you'll get copy and email options so it isn't lost.</p>
     </div>
   </section>
 
@@ -344,7 +367,7 @@
       <span>Fee buffer <b>5%</b></span>
       <span>Weekly pool <b>5%</b></span>
     </div>
-    <p class="note" style="margin-top:16px">Smaller rooms scale the same way — 15 players at $5 make a $56.25 fund: <strong>$28.13 · $16.88 · $11.24</strong>. Prizes are rounded to whole cents, with 3rd place rounded down so payouts never exceed the fund; leftover cents roll into the next room at the same tier. Tied places split the combined prize for those places. <strong>Weekly leaderboard:</strong> every week (Monday–Sunday), the 10 players with the most room championships split a pool of 5% of the week's total entries — 30 · 20 · 14 · 10 · 8 · 6 · 4 · 4 · 2 · 2%. A championship is winning a room (1 point); ties break on most 2nd places, then most game wins, then most days played. Weekly winners are announced and paid on Wednesday, after the 72-hour review.</p>
+    <p class="note" style="margin-top:16px">Smaller rooms scale the same way — 15 players at $5 make a $56.25 fund: <strong>$28.13 · $16.88 · $11.24</strong>. Tied places split the combined prize. <strong>Weekly leaderboard:</strong> the 10 players with the most room wins each week (Mon–Sun) split 5% of the week's entries — announced and paid Wednesday, after the 72-hour review.</p>
   </section>
 
   <!-- ============ FORMAT ============ -->
@@ -363,17 +386,11 @@
       <div class="stage final"><b>FINAL 5</b><span>Round-robin decides 1st · 2nd · 3rd</span></div>
     </div>
     <ul class="fmt-points">
-      <li><strong>Every game is 10+5</strong> on Lichess. Win = 1 point, draw = ½, loss = 0 — and points carry over, so every cut is decided by your total score.</li>
-      <li><strong>Pairings are drawn at random</strong> every round. In the 15-player round, one player gets a randomly drawn bye worth 1 point.</li>
-      <li><strong>Tied exactly on the cut line?</strong> Separated by random draw. Drawn games stand — no Armageddon.</li>
+      <li><strong>Every game is 10+5</strong> on Lichess. Win = 1 point, draw = ½, loss = 0 — points carry over, so every cut is decided by your total score.</li>
+      <li><strong>Pairings are drawn at random</strong> every round — no seeding. Tied exactly on the cut line? Separated by random draw; drawn games stand, no Armageddon.</li>
       <li><strong>The final five</strong> each play the other four once. Standings rank by points, then head-to-head, then most wins. The winner is the room champion.</li>
-      <li><strong>Room size adapts:</strong> rooms over 20 cut down to 20 in round 1; smaller rooms start at the matching stage — a 10-player room starts at the 10 → 5 cut.</li>
-      <li><strong>A finalist plays 7 games</strong> — a full 20-player room takes roughly 3–3½ hours. One room at a time; when yours finishes, enter the next.</li>
+      <li><strong>Room size adapts:</strong> rooms over 20 cut down to 20 in round 1; smaller rooms start at the matching stage. A finalist plays 7 games — about 3–3½ hours for a full room.</li>
     </ul>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px">
-      <a class="btn btn-line" href="https://lichess.org/team/kingside-open" target="_blank" rel="noopener">Join Lichess Team</a>
-      <span class="note">You need to be a team member to play in a room — join before your room starts.</span>
-    </div>
   </section>
 
   <!-- ============ PAY ============ -->
@@ -386,7 +403,7 @@
         <p class="who">Entry tiers $2 · $3 · $5 · $10 — and the primary way prizes are paid out, instantly to any PayPal email.</p>
         <p class="dest">bacots119@gmail.com</p>
         <p>Send your tier amount in USD to that email (account name: <strong>Ahmad jamal lulail</strong>), or pay via the <a href="https://www.paypal.com/qrcodes/p2pqrc/W72N6QTWVXLTA" target="_blank" rel="noopener">PayPal QR payment link</a>. Reference: <span class="mono">KINGSIDE + your tier + your Lichess username</span>.</p>
-        <p class="note">Fees, honestly: PayPal takes roughly 4.4% + $0.30 on a small cross-border payment — more than the 5% fee buffer holds. The shortfall comes out of the organizer's 15% share. <strong>Prizes are never reduced by fees.</strong></p>
+        <p class="note">PayPal's fee on small cross-border payments can exceed the 5% fee buffer — the shortfall comes out of the organizer's share. <strong>Prizes are never reduced by fees.</strong></p>
       </div>
       <div class="paycard">
         <h3>USDT — Solana</h3>
@@ -397,62 +414,31 @@
         <p class="warnline"><b>Solana network ONLY.</b> USDT sent on any other network (TRON, Ethereum, BSC…) will not arrive and will be lost — it cannot be recovered.</p>
       </div>
     </div>
-    <div class="card" style="margin-top:16px">
-      <h3 style="margin:0 0 6px;font-size:1.05rem;font-weight:900">What the PayPal fee really does — per entry, approximately</h3>
-      <table class="fees">
-        <thead><tr><th>Tier</th><th>PayPal fee ≈</th><th>Fee buffer (5%)</th><th>Shortfall — from organizer</th><th>Organizer nets (of 15%)</th></tr></thead>
-        <tbody>
-          <tr><td>$1</td><td colspan="4" style="font-family:'Archivo',sans-serif;font-size:.9rem">PayPal not accepted — USDT (Solana) only, so no PayPal fee applies</td></tr>
-          <tr><td>$2</td><td>≈ $0.39</td><td>$0.10</td><td>≈ $0.29</td><td>≈ $0.01 of $0.30</td></tr>
-          <tr><td>$3</td><td>≈ $0.43</td><td>$0.15</td><td>≈ $0.28</td><td>≈ $0.17 of $0.45</td></tr>
-          <tr><td>$5</td><td>≈ $0.52</td><td>$0.25</td><td>≈ $0.27</td><td>≈ $0.48 of $0.75</td></tr>
-          <tr><td>$10</td><td>≈ $0.74</td><td>$0.50</td><td>≈ $0.24</td><td>≈ $1.26 of $1.50</td></tr>
-        </tbody>
-      </table>
-      <p class="note" style="margin:12px 0 0">Fee figures are typical ranges, not quotes — exact fees vary by sender country. <strong>How prizes are paid:</strong> room prizes are calculated from paid entries actually received, published with the final standings, and paid after the 72-hour fair-play review — by PayPal or USDT (Solana only), to the payout details on your registration form. Any transfer fee on our side is ours. If a winner doesn't claim within 14 days, the prize rolls into the prize fund of the next room at the same tier.</p>
-    </div>
+    <p class="note" style="margin-top:16px"><strong>How prizes are paid:</strong> calculated from paid entries actually received, published with the final standings, and paid after the 72-hour fair-play review — by PayPal or USDT (Solana only), to the payout details on your registration form. Any transfer fee on our side is ours. Unclaimed prizes roll into the next room at the same tier after 14 days.</p>
   </section>
 
   <!-- ============ RULES ============ -->
   <section id="rules">
-    <h2>The rules, <span class="acc">short version</span></h2>
-    <p class="sub">Strict, plain, and enforced the same way for everyone, in every room. All rooms are hosted on Lichess — your room's arena link and start time are emailed to you as soon as the room is set to start. All play happens inside the team — <a href="https://lichess.org/team/kingside-open" target="_blank" rel="noopener">Join Lichess Team</a>.</p>
-    <div class="rules">
-      <div class="card">
-        <h3>Playing rules</h3>
-        <ul>
-          <li><b>R1</b>One account per player — the one on your registration form. Playing under a different account = removal, no refund.</li>
-          <li><b>R2</b>Your account must be at least 7 days old with 10+ rated rapid games. Every tier, no exceptions.</li>
-          <li><b>R3</b>Be in the arena and checked in by round 1 — check-in opens 10 minutes before. Two no-show rounds = withdrawn.</li>
-          <li><b>R4</b>Disconnections are on you; your clock keeps running. Lichess failures hitting 25%+ of games pause the round.</li>
-          <li><b>R5</b>Disputes and appeals within 48 hours of your room's last game, with the game link. The organizer's decision after review is final.</li>
-          <li><b>R6</b>Abusive chat, harassment, or stream-sniping = removal and a ban from future rooms.</li>
-          <li><b>R7</b>You play in the room of the tier you paid for — never moved to a different tier. Entries are never refunded; under-10 rooms merge forward.</li>
-          <li><b>R8</b>One room at a time. Once yours finishes, you may enter the next room at any tier.</li>
-          <li><b>R9</b>The format above is the whole format — random draws, progressive cuts, final-five round-robin. No Swiss stage, no seeding.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>Fair play — zero tolerance</h3>
-        <ul>
-          <li><b>F1</b>No engine or computer assistance of any kind — no Stockfish, no opening explorers mid-game, no tablebases, no second device, no help from another person.</li>
-          <li><b>F2</b>Every game is screened with Lichess's cheat detection before prizes are released. The 72-hour hold exists for exactly this.</li>
-          <li><b>F3</b>Top-3 finishers may be asked for a short verification (screen-share replay review or a supervised tiebreak game). Refusing = prize forfeited to the next finisher.</li>
-          <li><b>F4</b>If Lichess marks your account during the 72-hour hold, unpaid prizes are forfeited and redistributed, and you're banned from future rooms. Once prizes are paid, they are final — no clawback.</li>
-          <li><b>F5</b>Sandbagging and account sharing are treated as cheating.</li>
-          <li><b>F6</b>Suspect a cheater? Report privately to <a href="mailto:kingsideopen@gmail.com">kingsideopen@gmail.com</a> with the game link — never accuse publicly in chat. Reports are judged on engine-correlation evidence.</li>
-          <li><b>F7</b>Only championships from rooms that actually ran count on the weekly leaderboard. If a player's games are voided under F4, their championships, 2nd places, and game wins are removed and the standings recalculated before weekly prizes are paid.</li>
-        </ul>
-      </div>
+    <h2>Rules &amp; <span class="acc">fair play</span></h2>
+    <p class="sub">Strict, plain, and enforced the same way for everyone. All play happens on Lichess, inside the team — your room's arena link and start time are emailed to you once the room is set to start.</p>
+    <div class="card">
+      <ul class="fmt-points" style="margin-top:0">
+        <li><strong>One account per player</strong> — the one on your registration form, at least 7 days old with 10+ rated rapid games. Playing under a different account = removal, no refund.</li>
+        <li><strong>No engine or outside help</strong> of any kind — no Stockfish, no opening explorers mid-game, no second device, no help from another person. Sandbagging and account sharing count as cheating.</li>
+        <li><strong>Every game is screened</strong> with Lichess's cheat detection before prizes are released — that's what the 72-hour hold is for. If Lichess marks your account during the hold, unpaid prizes are forfeited and you're banned from future rooms.</li>
+        <li><strong>Top-3 finishers</strong> may be asked for a short verification (screen-share replay review or a supervised tiebreak game). Refusing = prize passes to the next finisher.</li>
+        <li><strong>Be there on time:</strong> check-in opens 10 minutes before round 1; two no-show rounds = withdrawn. Disconnections are on you — your clock keeps running.</li>
+        <li><strong>Disputes within 48 hours</strong> of your room's last game, with the game link — the organizer's decision after review is final. Suspect a cheater? Report privately to <a href="mailto:kingsideopen@gmail.com">kingsideopen@gmail.com</a>, never accuse publicly in chat.</li>
+      </ul>
     </div>
-    <div class="enforce"><b>How enforcement works:</b> results are published as <em>provisional</em> for 72 hours while the fair-play screen runs, then prizes are paid. Nobody is named publicly as a cheater until Lichess itself has acted or the evidence is conclusive — accusations are handled privately, on engine-correlation evidence.</div>
+    <div class="enforce"><b>How enforcement works:</b> results are published as <em>provisional</em> for 72 hours while the fair-play screen runs, then prizes are paid. Nobody is named publicly as a cheater until Lichess itself has acted or the evidence is conclusive.</div>
   </section>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <p><strong>Kingside Open</strong> — on-demand online rapid tournaments on Lichess, launching 8 December 2026. Prizes are percentage-based from paid entries, never guarantees; final amounts are published with the standings. Rooms start 10 minutes after 20 paid entries, or 30 minutes after 10 — no fixed schedule, and no refunds: rooms under 10 players merge into the next room at the same tier.</p>
+    <p><strong>Kingside Open</strong> — on-demand online rapid tournaments on Lichess, launching 8 December 2026. Prizes are percentage-based from paid entries, never guarantees; final amounts are published with the standings.</p>
     <p>Contact the organizer: <a href="mailto:kingsideopen@gmail.com">kingsideopen@gmail.com</a></p>
     <p>Lichess belongs to its owners; this is an independent event, not affiliated with or endorsed by Lichess.</p>
   </div>
@@ -528,6 +514,119 @@
       });
   });
   btnCopy.addEventListener('click',function(){ if(lastText){ copyText(lastText,btnCopy); } });
+})();
+</script>
+<script>
+(function(){
+  // ---- Live registration ticker ----
+  // Reads the REAL registration sheet (the same Google Sheet the form above
+  // writes to) via its published CSV export. ONLY the Lichess username
+  // (column 3) and entry tier (column 5) are ever rendered — names, emails
+  // and payment details from the sheet never reach the page. If the sheet
+  // can't be read or has no registrations yet, the ticker rotates neutral,
+  // factual tournament info instead.
+  var SHEET_CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vSsMBpaI8yEhXbB9s9Q-8TC9UzdCPQRVF13v6dXzCZUcA8Nz9QXk4kPBlWoll-ElR6Io3LnHuvBbCqN/pub?gid=1627496108&single=true&output=csv';
+  var FALLBACK=[
+    'Registration open — Tiers $1–$10',
+    'Rooms start 10 minutes after 20 paid players',
+    '75% of entries go to prizes',
+    'Pay via PayPal or USDT (Solana)',
+    'Prizes held 72 hours for fair-play review'
+  ];
+  var TIERS={'1':1,'2':1,'3':1,'5':1,'10':1};
+  var track=document.getElementById('tickerTrack'),
+      group=document.getElementById('tickerGroup'),
+      groupDup=document.getElementById('tickerGroupDup');
+  if(!track||!group||!groupDup) return;
+
+  function parseCSV(text){
+    var rows=[],row=[],cur='',inQ=false,i,c;
+    for(i=0;i<text.length;i++){
+      c=text.charAt(i);
+      if(inQ){
+        if(c==='"'){ if(text.charAt(i+1)==='"'){ cur+='"'; i++; } else { inQ=false; } }
+        else { cur+=c; }
+      } else if(c==='"'){ inQ=true; }
+      else if(c===','){ row.push(cur); cur=''; }
+      else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+      else if(c==='\r'){ /* ignore CR */ }
+      else { cur+=c; }
+    }
+    if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  // Returns [{user, tier}] newest-first, or [] when nothing valid.
+  function registrationsFromCSV(text){
+    var rows=parseCSV(text), out=[], i, user, digits;
+    for(i=1;i<rows.length;i++){ // row 0 is the header
+      if(!rows[i]||rows[i].length<5) continue;
+      user=String(rows[i][2]||'').replace(/\s+/g,' ').trim();
+      digits=String(rows[i][4]||'').replace(/[^0-9]/g,'');
+      // Lichess usernames: 2–30 chars, letters/digits/underscore/hyphen only.
+      // Anything else (or anything that looks like an email) is skipped, so
+      // no real name, email or payment info can ever slip into the ticker.
+      if(!/^[\w-]{2,30}$/.test(user)) continue;
+      if(!TIERS[digits]) continue;
+      out.push({user:user,tier:digits});
+    }
+    out.reverse(); // sheet is oldest-first; ticker shows newest first
+    return out.slice(0,30);
+  }
+
+  function buildItem(item){
+    var span=document.createElement('span');
+    span.className='ticker-item';
+    if(item.user){
+      var u=document.createElement('span');
+      u.className='t-user';
+      u.textContent=item.user;
+      span.appendChild(u);
+      span.appendChild(document.createTextNode(' — Tier $'+item.tier+' — just registered'));
+    } else {
+      span.textContent=item.text;
+    }
+    var sep=document.createElement('span');
+    sep.className='t-sep';
+    sep.setAttribute('aria-hidden','true');
+    sep.textContent='♞';
+    span.appendChild(sep);
+    return span;
+  }
+
+  function render(items){
+    var i, w;
+    group.innerHTML=''; groupDup.innerHTML='';
+    for(i=0;i<items.length;i++){
+      group.appendChild(buildItem(items[i]));
+      groupDup.appendChild(buildItem(items[i]));
+    }
+    // Restart the loop and pace it to the content width (~55 px/second).
+    track.style.animation='none';
+    void track.offsetWidth;
+    w=group.offsetWidth||1200;
+    track.style.animation='';
+    track.style.animationDuration=Math.max(18,Math.round(w/55))+'s';
+  }
+
+  function renderFallback(){
+    render(FALLBACK.map(function(t){ return {text:t}; }));
+  }
+
+  function load(){
+    if(!window.fetch){ renderFallback(); return; }
+    fetch(SHEET_CSV,{cache:'no-store'})
+      .then(function(r){ if(!r.ok) throw new Error('sheet not readable'); return r.text(); })
+      .then(function(text){
+        var regs=registrationsFromCSV(text);
+        if(regs.length){ render(regs); } else { renderFallback(); }
+      })
+      .catch(function(){ renderFallback(); });
+  }
+
+  renderFallback(); // paint immediately; real registrations swap in on load
+  load();
+  setInterval(load,5*60*1000); // keep it live while the page stays open
 })();
 </script>
 </body>
